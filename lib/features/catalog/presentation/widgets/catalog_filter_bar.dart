@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_decorations.dart';
@@ -25,17 +27,44 @@ class CatalogFilterBar extends StatefulWidget {
 }
 
 class _CatalogFilterBarState extends State<CatalogFilterBar> {
+  static const _searchDelay = Duration(milliseconds: 250);
+
   late final TextEditingController _searchController;
+  Timer? _pendingSearch;
+  late String _lastSubmitted;
+
+  void _scheduleSearch(String value) {
+    _pendingSearch?.cancel();
+    if (value.isEmpty) {
+      _submitSearch(value);
+    } else {
+      _pendingSearch = Timer(_searchDelay, () => _submitSearch(value));
+    }
+  }
+
+  void _submitSearch(String value) {
+    _pendingSearch?.cancel();
+    _pendingSearch = null;
+    if (value == _lastSubmitted) return;
+    _lastSubmitted = value;
+    widget.onSearchChanged(value);
+  }
 
   @override
   void initState() {
     super.initState();
+    _lastSubmitted = widget.searchValue;
     _searchController = TextEditingController(text: widget.searchValue);
   }
 
   @override
   void didUpdateWidget(covariant CatalogFilterBar oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.searchValue != widget.searchValue) {
+      _lastSubmitted = widget.searchValue;
+      _pendingSearch?.cancel();
+      _pendingSearch = null;
+    }
     if (oldWidget.searchValue != widget.searchValue &&
         _searchController.text != widget.searchValue) {
       _searchController.value = TextEditingValue(
@@ -47,6 +76,7 @@ class _CatalogFilterBarState extends State<CatalogFilterBar> {
 
   @override
   void dispose() {
+    _pendingSearch?.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -62,7 +92,8 @@ class _CatalogFilterBarState extends State<CatalogFilterBar> {
           children: [
             TextFormField(
               controller: _searchController,
-              onChanged: widget.onSearchChanged,
+              onChanged: _scheduleSearch,
+              onFieldSubmitted: _submitSearch,
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
                 prefixIcon: const Icon(AppIcons.search),
@@ -78,7 +109,7 @@ class _CatalogFilterBarState extends State<CatalogFilterBar> {
                           icon: const Icon(AppIcons.close),
                           onPressed: () {
                             _searchController.clear();
-                            widget.onSearchChanged('');
+                            _submitSearch('');
                           },
                         ),
                 ),
