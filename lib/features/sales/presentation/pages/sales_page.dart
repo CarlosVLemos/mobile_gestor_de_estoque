@@ -652,8 +652,14 @@ class _PersistedSalesSection extends StatefulWidget {
 
 class _PersistedSalesSectionState extends State<_PersistedSalesSection> {
   static const _pageSize = 20;
-  String _search = '';
+  final _searchController = TextEditingController();
   int _visibleCount = _pageSize;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -663,9 +669,10 @@ class _PersistedSalesSectionState extends State<_PersistedSalesSection> {
         message: 'As vendas criadas aparecerão aqui.',
       );
     }
+    final search = _searchController.text.trim().toLowerCase();
     final matches = widget.sales.where((sale) {
-      return sale.clientName.toLowerCase().contains(_search) ||
-          sale.localSaleId.toLowerCase().contains(_search);
+      return sale.clientName.toLowerCase().contains(search) ||
+          sale.localSaleId.toLowerCase().contains(search);
     });
     final visible = matches.take(_visibleCount + 1).toList();
 
@@ -675,13 +682,13 @@ class _PersistedSalesSectionState extends State<_PersistedSalesSection> {
         const SectionHeader(title: 'Histórico de vendas'),
         const SizedBox(height: AppSpacing.md),
         TextField(
+          controller: _searchController,
           decoration: const InputDecoration(
             labelText: 'Buscar no histórico local',
             hintText: 'Cliente ou ID da venda',
             prefixIcon: Icon(AppIcons.search),
           ),
-          onChanged: (value) => setState(() {
-            _search = value.trim().toLowerCase();
+          onChanged: (_) => setState(() {
             _visibleCount = _pageSize;
           }),
         ),
