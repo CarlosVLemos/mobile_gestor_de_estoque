@@ -42,3 +42,12 @@ Nova venda, seleção cliente, busca de produtos, carrinho, revisar, confirmar l
 - [ ] Quantidade máxima, comportamento de estoque insuficiente e regra de retenção/quantidade de rascunhos (proposta: um ativo por contexto no MVP).
 - [ ] Política de landing híbrida e rotas; se recents/barcode não tiverem evidência de utilidade, ficam para iteração posterior.
 - [ ] Registrar SHA/base, paths definitivos, matriz de testes, riscos, responsável e aprovação humana.
+
+## Decisão 018B — entrada de busca do catálogo
+
+O texto continua respondendo à digitação imediatamente. A tela aguarda
+250 ms entre edições para consultar o repositório local. A tecla Buscar
+antecipa a consulta, limpar aplica vazio imediatamente e desmontar a
+tela ou receber valor externo descarta a edição pendente. O controller
+continua responsável por descartar respostas obsoletas. Schema,
+normalização, filtros e ordenação permanecem regidos pelo contrato local.

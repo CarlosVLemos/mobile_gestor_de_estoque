@@ -21,12 +21,18 @@ void main() {
     await tester.pumpWidget(build(''));
     expect(find.text('Buscar produtos'), findsOneWidget);
     expect(find.byTooltip('Limpar busca'), findsNothing);
+    await tester.enterText(find.byType(TextFormField), 'SKU');
+    await tester.pump(const Duration(milliseconds: 100));
     await tester.enterText(find.byType(TextFormField), 'SKU-123');
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 249));
+    expect(changes, isEmpty);
+    await tester.pump(const Duration(milliseconds: 1));
     expect(changes, ['SKU-123']);
     expect(find.byTooltip('Limpar busca'), findsOneWidget);
-    await tester.tap(find.byTooltip('Limpar busca'));
+    await tester.enterText(find.byType(TextFormField), 'rascunho pendente');
     await tester.pump();
+    await tester.tap(find.byTooltip('Limpar busca'));
+    await tester.pump(const Duration(milliseconds: 250));
     expect(changes, ['SKU-123', '']);
     expect(
       tester.widget<TextFormField>(find.byType(TextFormField)).controller!.text,
