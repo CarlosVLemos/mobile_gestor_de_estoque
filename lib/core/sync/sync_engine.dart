@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer' as developer;
 
 import '../database/local_context.dart';
 import 'sync_collection.dart';
@@ -80,7 +81,7 @@ class SyncEngine implements SyncLifecycle {
       return Future.value(SyncOutcome.throttled);
     }
     late final Future<SyncOutcome> run;
-    run = _run().whenComplete(() {
+    run = _run(trigger).whenComplete(() {
       if (identical(_activeRun, run)) _activeRun = null;
       lock.release();
     });
@@ -88,7 +89,14 @@ class SyncEngine implements SyncLifecycle {
     return run;
   }
 
-  Future<SyncOutcome> _run() async {
+  Future<SyncOutcome> _run(SyncTrigger trigger) async {
+    const profilingEnabled = bool.fromEnvironment('ARARA_PROFILE_SYNC');
+    final timeline = profilingEnabled
+        ? (developer.TimelineTask()..start(
+            'arara.sync.round',
+            arguments: {'trigger': trigger.name},
+          ))
+        : null;
     _cancelled = false;
     _ownershipLost = false;
     SyncLease? lease;
@@ -128,10 +136,14 @@ class SyncEngine implements SyncLifecycle {
       }
       for (final collection in _collections) {
         if (_cancelled) break;
-        final completed = await _runCollection(collection, lease, pages);
-        pages += completed.pages;
-        if (completed.finished) activeCollection.add(collection.name);
-        if (!completed.finished) break;
+        final completed = await _runCollection(
+          collection,
+          lease,
+          pages,
+          () => ++pages,
+        );
+        if (!completed) break;
+        activeCollection.add(collection.name);
       }
       outcome = _cancelled ? SyncOutcome.cancelled : SyncOutcome.succeeded;
     } on SyncException catch (error) {
@@ -149,6 +161,13 @@ class SyncEngine implements SyncLifecycle {
         outcome = _cancelled ? SyncOutcome.cancelled : SyncOutcome.failed;
         failure ??= SyncFailureKind.local;
       }
+      timeline?.finish(
+        arguments: {
+          'outcome': outcome.name,
+          if (failure != null) 'failure_kind': failure.name,
+          'completed_pages': pages,
+        },
+      );
       if (outcome != SyncOutcome.busy) {
         _lastFinishedAt = _now();
         _emit(SyncState(
@@ -166,20 +185,20 @@ class SyncEngine implements SyncLifecycle {
     return outcome;
   }
 
-  Future<_CollectionResult> _runCollection(
+  Future<bool> _runCollection(
     SyncCollection collection,
     SyncLease lease,
-    int priorPages,
+    int completedPages,
+    int Function() onCommit,
   ) async {
     var checkpoint = await collection.readCheckpoint();
-    var pages = 0;
     while (!_cancelled) {
       await lease.renew();
       if (_ownershipLost || _cancelled) break;
       _emit(SyncState(
         status: SyncStatus.syncing,
         collection: collection.name,
-        completedPages: priorPages + pages,
+        completedPages: completedPages,
       ));
       final page = await collection.fetchPage(checkpoint);
       if (_ownershipLost || _cancelled) break;
@@ -188,10 +207,10 @@ class SyncEngine implements SyncLifecycle {
         await collection.commitPage(page);
       });
       checkpoint = page.checkpoint;
-      pages++;
-      if (!page.hasMore) return _CollectionResult(pages, true);
+      completedPages = onCommit();
+      if (!page.hasMore) return true;
     }
-    return _CollectionResult(pages, false);
+    return false;
   }
 
   @override
@@ -224,12 +243,6 @@ class SyncEngine implements SyncLifecycle {
     // the run finished, no task retained by this engine can touch Drift.
     unawaited(_changes.close());
   }
-}
-
-class _CollectionResult {
-  const _CollectionResult(this.pages, this.finished);
-  final int pages;
-  final bool finished;
 }
 
 class _HeartbeatWorker {
