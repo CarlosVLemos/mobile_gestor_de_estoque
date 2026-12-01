@@ -18,3 +18,10 @@ Nenhuma execução Flutter/Dart, CI, build, deploy ou escrita remota neste pacot
 - Amostra pequena não comprova representatividade estatística.
 
 Allowed result: PASS | FAIL | BLOCKED | NOT_RUN.
+
+## 017B — tema entre inicializações
+
+Implementação do recorte REQ-017-06. QA: `NOT_RUN`. Validar com
+`flutter test test/app/app_controllers_test.dart` e confirmar em aparelho a
+restauração de Claro/Escuro após reiniciar e a reação à mudança de brilho
+do SO quando Sistema estiver selecionado. TalkBack permanece pendente.
