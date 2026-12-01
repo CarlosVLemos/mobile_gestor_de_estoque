@@ -23,6 +23,7 @@ Allowed result: PASS | FAIL | BLOCKED | NOT_RUN.
 
 Avanço em REQ-021-01. Builds: `NOT_RUN`. No aceite, verificar que o
 `flutter build apk --release` sem defines falha, que URL HTTP também
-falha e que a configuração HTTPS de homologação chega ao build. Usar
+falha, que um fuso inventado é rejeitado e que a configuração HTTPS de
+homologação chega ao build. Usar
 `flutter build apk --debug` para conferir o fluxo do CI. Credenciais,
 instalação/upgrade e piloto devem ser validados no ambiente de homologação.

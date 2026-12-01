@@ -45,9 +45,9 @@ Identidade e versão visíveis em suporte/Conta; estados de ambiente claros; men
 ## Decisão 021A — configuração de APK de release
 
 O build Android de release exige `APP_MODE` explícito. Normal exige URL
-HTTPS com host e sem credenciais, query ou fragmento, além de configuração
-de fuso presente. A existência do identificador IANA é verificada pelo
-recorte 016B no runtime. Demo explícito continua isolado. O APK de debug do
+HTTPS com host e sem credenciais, query ou fragmento, além de um fuso IANA presente
+no catálogo do JDK que executa o Gradle. O recorte 016B replica a
+validação no runtime com a base distribuída pelo aplicativo. Demo explícito continua isolado. O APK de debug do
 CI continua usando o fluxo existente. Erros de configuração não exibem os
 valores definidos.
 

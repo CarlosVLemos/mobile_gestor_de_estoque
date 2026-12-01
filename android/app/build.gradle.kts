@@ -1,4 +1,5 @@
 import java.net.URI
+import java.time.ZoneId
 import java.util.Base64
 
 plugins {
@@ -73,8 +74,9 @@ val validateReleaseConfiguration = tasks.register("validateReleaseConfiguration"
                 ) {
                     throw GradleException("Release normal exige API_BASE_URL HTTPS válida.")
                 }
-                if (defines["APP_TIMEZONE"].isNullOrBlank()) {
-                    throw GradleException("Release normal exige APP_TIMEZONE explícito.")
+                val zone = defines["APP_TIMEZONE"]
+                if (zone == null || zone !in ZoneId.getAvailableZoneIds()) {
+                    throw GradleException("Release normal exige APP_TIMEZONE IANA válido.")
                 }
             }
             else -> throw GradleException("Release exige APP_MODE explícito: normal ou demo.")
