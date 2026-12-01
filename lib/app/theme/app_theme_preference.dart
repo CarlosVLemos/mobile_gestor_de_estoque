@@ -2,10 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AppThemePreference {
-  AppThemePreference(this._preferences);
-
   static const _key = 'app.theme.mode';
-  final SharedPreferencesAsync _preferences;
+  late final _preferences = SharedPreferencesAsync();
 
   Future<ThemeMode> load() async {
     try {
@@ -14,7 +12,7 @@ class AppThemePreference {
         'dark' => ThemeMode.dark,
         _ => ThemeMode.system,
       };
-    } on Exception {
+    } catch (_) {
       return ThemeMode.system;
     }
   }
@@ -22,7 +20,7 @@ class AppThemePreference {
   Future<void> save(ThemeMode mode) async {
     try {
       await _preferences.setString(_key, mode.name);
-    } on Exception {
+    } catch (_) {
       // The in-memory selection remains usable when storage is unavailable.
     }
   }
