@@ -31,6 +31,7 @@ class _CatalogFilterBarState extends State<CatalogFilterBar> {
 
   late final TextEditingController _searchController;
   Timer? _pendingSearch;
+  late String _lastSubmitted;
 
   void _scheduleSearch(String value) {
     _pendingSearch?.cancel();
@@ -44,12 +45,15 @@ class _CatalogFilterBarState extends State<CatalogFilterBar> {
   void _submitSearch(String value) {
     _pendingSearch?.cancel();
     _pendingSearch = null;
+    if (value == _lastSubmitted) return;
+    _lastSubmitted = value;
     widget.onSearchChanged(value);
   }
 
   @override
   void initState() {
     super.initState();
+    _lastSubmitted = widget.searchValue;
     _searchController = TextEditingController(text: widget.searchValue);
   }
 
@@ -57,6 +61,7 @@ class _CatalogFilterBarState extends State<CatalogFilterBar> {
   void didUpdateWidget(covariant CatalogFilterBar oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.searchValue != widget.searchValue) {
+      _lastSubmitted = widget.searchValue;
       _pendingSearch?.cancel();
       _pendingSearch = null;
     }

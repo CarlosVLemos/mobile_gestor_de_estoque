@@ -28,6 +28,9 @@ void main() {
     expect(changes, isEmpty);
     await tester.pump(const Duration(milliseconds: 1));
     expect(changes, ['SKU-123']);
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pump();
+    expect(changes, ['SKU-123']);
     expect(find.byTooltip('Limpar busca'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField), 'rascunho pendente');
     await tester.pump();
