@@ -53,3 +53,19 @@ hospedado reproduz as imagens.
   proteção de branches e scanner de dependências: evidência pendente.
 - Um check vermelho continua vermelho. A instalação dos checks como
   obrigatórios e o aceite da Spec 015 dependem da validação do piloto.
+
+## Continuação do gate 015C
+
+Na revisão de 30/11/2026, `dev` em `941cb8f` já inclui o piloto
+do PR #28. Os runs públicos 46395500349, 46394393406 e 46394255267
+apareciam concluídos com sucesso no histórico do workflow. Esses runs
+não constituem QA do SHA deste recorte.
+
+- REQ-015-05: o template de PR registra escopo, riscos, evidência por SHA,
+  dependências e recuperação.
+- REQ-015-07: Dependabot semanal para GitHub Actions deduplica o trabalho
+  de abrir revisões de versão, incluindo ações pinadas por SHA. A configuração
+  entra em vigor quando estiver no branch padrão. A cobertura de CVEs do
+  `pubspec.lock` e a proteção obrigatória de branches seguem pendentes.
+- QA deste recorte: `NOT_RUN`. Conferir o template em um novo PR e a
+  leitura de `.github/dependabot.yml` no GitHub após a integração.
