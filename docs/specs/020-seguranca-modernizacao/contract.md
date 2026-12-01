@@ -41,3 +41,11 @@ Mensagens claras de sessão/conta, sem detalhes técnicos; segurança com menor 
 - [ ] Política de TTL e armazenamento offline com 016; critérios para criptografia em repouso e retenção; aprovar risco residual.
 - [ ] Definir matriz de vulnerabilidades bloqueantes e processo de exceção com responsável, mitigação e prazo.
 - [ ] Registrar SHA/base, paths definitivos, matriz de testes, riscos, responsável e aprovação humana.
+
+## Decisão 020B — dependência SQLite encerrada
+
+Conforme auditoria 020A, `sqlite3_flutter_libs` 0.6.0+eol não fornece
+implementação. Remover a dependência direta e resolver o lockfile. O
+carregamento de SQLite continua sob `sqlite3` 3.x e `drift/native.dart`.
+O recorte conserva versões resolvidas de Drift/SQLite, schema, caminhos e
+dados existentes. Não apagar bancos, outbox ou instalação para provar upgrade.
