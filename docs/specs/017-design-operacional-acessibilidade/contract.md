@@ -42,3 +42,10 @@ Loading/ready/empty/restricted/offline/refreshing/failure, erro inline, teclado 
 - [ ] Aprovar hierarquia de tipografia e protótipos de quantidade/negociação com usuários.
 - [ ] Confirmar se atalhos de quantidade são úteis; limites numéricos vêm do contrato, não de um valor arbitrário.
 - [ ] Registrar SHA/base, paths definitivos, matriz de testes, riscos, responsável e aprovação humana.
+
+## Decisão 017B — preferência visual
+
+Sistema, Claro e Escuro são preferências não sensíveis do aparelho, mantidas
+fora da sessão e do banco de operações. A escolha Sistema continua delegando
+o brilho ao SO. Valor ausente, desconhecido ou armazenamento indisponível
+usa Sistema na inicialização. Escritas são serializadas na ordem de seleção.

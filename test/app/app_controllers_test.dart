@@ -34,6 +34,27 @@ void main() {
     expect(container.read(appThemeModeProvider), ThemeMode.system);
   });
 
+  test('tema inicia com a preferência restaurada e salva mudanças em ordem', () async {
+    final saved = <ThemeMode>[];
+    final container = ProviderContainer(
+      overrides: [
+        initialAppThemeModeProvider.overrideWithValue(ThemeMode.dark),
+        saveAppThemeModeProvider.overrideWithValue((mode) async {
+          saved.add(mode);
+        }),
+      ],
+    );
+    addTearDown(container.dispose);
+    expect(container.read(appThemeModeProvider), ThemeMode.dark);
+
+    final controller = container.read(appThemeModeProvider.notifier);
+    controller.setMode(ThemeMode.light);
+    controller.setMode(ThemeMode.system);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(saved, [ThemeMode.light, ThemeMode.system]);
+  });
+
   test('nome local é normalizado e entrada vazia é ignorada', () {
     final container = ProviderContainer();
     addTearDown(container.dispose);
