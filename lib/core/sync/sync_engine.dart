@@ -136,10 +136,14 @@ class SyncEngine implements SyncLifecycle {
       }
       for (final collection in _collections) {
         if (_cancelled) break;
-        final completed = await _runCollection(collection, lease, pages);
-        pages += completed.pages;
-        if (completed.finished) activeCollection.add(collection.name);
-        if (!completed.finished) break;
+        final completed = await _runCollection(
+          collection,
+          lease,
+          pages,
+          () => ++pages,
+        );
+        if (!completed) break;
+        activeCollection.add(collection.name);
       }
       outcome = _cancelled ? SyncOutcome.cancelled : SyncOutcome.succeeded;
     } on SyncException catch (error) {
@@ -181,20 +185,20 @@ class SyncEngine implements SyncLifecycle {
     return outcome;
   }
 
-  Future<_CollectionResult> _runCollection(
+  Future<bool> _runCollection(
     SyncCollection collection,
     SyncLease lease,
-    int priorPages,
+    int completedPages,
+    int Function() onCommit,
   ) async {
     var checkpoint = await collection.readCheckpoint();
-    var pages = 0;
     while (!_cancelled) {
       await lease.renew();
       if (_ownershipLost || _cancelled) break;
       _emit(SyncState(
         status: SyncStatus.syncing,
         collection: collection.name,
-        completedPages: priorPages + pages,
+        completedPages: completedPages,
       ));
       final page = await collection.fetchPage(checkpoint);
       if (_ownershipLost || _cancelled) break;
@@ -203,10 +207,10 @@ class SyncEngine implements SyncLifecycle {
         await collection.commitPage(page);
       });
       checkpoint = page.checkpoint;
-      pages++;
-      if (!page.hasMore) return _CollectionResult(pages, true);
+      completedPages = onCommit();
+      if (!page.hasMore) return true;
     }
-    return _CollectionResult(pages, false);
+    return false;
   }
 
   @override
@@ -239,12 +243,6 @@ class SyncEngine implements SyncLifecycle {
     // the run finished, no task retained by this engine can touch Drift.
     unawaited(_changes.close());
   }
-}
-
-class _CollectionResult {
-  const _CollectionResult(this.pages, this.finished);
-  final int pages;
-  final bool finished;
 }
 
 class _HeartbeatWorker {

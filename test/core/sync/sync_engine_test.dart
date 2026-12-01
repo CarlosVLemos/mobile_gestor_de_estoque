@@ -11,11 +11,11 @@ import 'package:gestor_de_estoque/core/sync/sync_state.dart';
 import 'package:gestor_de_estoque/core/sync/outbox_drainer.dart';
 
 class _Page implements SyncPage {
-  const _Page(this.checkpoint);
+  const _Page(this.checkpoint, {this.hasMore = false});
   @override
   final SyncCheckpoint checkpoint;
   @override
-  bool get hasMore => false;
+  final bool hasMore;
 }
 
 class _Collection implements SyncCollection, CancellableSyncCollection {
@@ -25,6 +25,7 @@ class _Collection implements SyncCollection, CancellableSyncCollection {
   SyncCheckpoint saved = const SyncCheckpoint();
   int commits = 0;
   bool failCommit = false;
+  bool failAfterFirstPage = false;
   bool requestCancelled = false;
   Completer<void>? fetchGate;
 
@@ -34,7 +35,13 @@ class _Collection implements SyncCollection, CancellableSyncCollection {
   @override
   Future<SyncPage> fetchPage(SyncCheckpoint checkpoint) async {
     await fetchGate?.future;
-    return const _Page(SyncCheckpoint(cursor: 'opaque-next', isBootstrapped: true));
+    if (failAfterFirstPage && checkpoint.cursor != null) {
+      throw StateError('second page unavailable');
+    }
+    return _Page(
+      const SyncCheckpoint(cursor: 'opaque-next', isBootstrapped: true),
+      hasMore: failAfterFirstPage,
+    );
   }
 
   @override
@@ -191,6 +198,15 @@ void main() {
     expect(await engine.sync(), SyncOutcome.failed);
     expect(collection.saved.cursor, isNull);
     expect(lease.releases, 1);
+  });
+
+  test('a failed later page preserves the number of committed pages', () async {
+    collection.failAfterFirstPage = true;
+
+    expect(await engine.sync(), SyncOutcome.failed);
+    expect(collection.commits, 1);
+    expect(engine.state.completedPages, 1);
+    expect(collection.saved.cursor, 'opaque-next');
   });
 
   test('cancellation while fetching prevents commit and releases lease', () async {
