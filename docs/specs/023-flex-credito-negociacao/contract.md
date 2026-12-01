@@ -54,8 +54,8 @@ e `ProcessSaleIntent`.
 
 | Fronteira | Contrato encontrado | Implicação Flex |
 | --- | --- | --- |
-| Identidade e escopo | Sanctum, conta válida, tenant ativo e autorizado, troca de senha e feature sales. | Falta autorização específica para negociar, consultar saldo e ajustar conta. |
-| Criação e replay | POST de intenção com UUID em `client_request_id`, cliente/produto inteiros filtrados por tenant, quantidade inteira e timezone IANA. | A forma atual não contrata preço negociado, política, saldo nem a vinculação desses dados à identidade do replay. |
+| Identidade e escopo | Sanctum, conta válida, tenant ativo e autorizado, troca de senha, feature sales e permissão `sales.create` na criação e confirmação. | Falta autorização específica para negociar, consultar saldo e ajustar conta. |
+| Criação e replay | POST de intenção com `payload_version=1`, UUID em `client_request_id`, cliente/produto inteiros filtrados por tenant, quantidade inteira e timezone IANA. O replay compara o fingerprint canônico. Reutilizar UUID com payload diferente retorna 409. Campos monetários conhecidos são rejeitados na validação. | A forma atual não contrata preço negociado, política, saldo nem a vinculação desses dados à identidade do replay. |
 | Revisão | Confirmação usa `confirmation_token`. Proposta atual tem itens pedidos, propostos, indisponíveis e preços preliminares. | Falta revisão versionada que inclua base autorizada, impacto financeiro e diferença de saldo. |
 | Conciliação | GET de intenção por ID. Estados e venda resultante são decididos pelo servidor. | Falta projeção de saldo/ledger e vínculo atômico entre venda e lançamento financeiro. |
 
