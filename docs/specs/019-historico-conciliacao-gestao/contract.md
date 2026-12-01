@@ -40,3 +40,16 @@ Histórico/Detalhe, filtros, revisão comparativa clara, ação de aceite explí
 - [ ] Auditar backend atual: campos da proposta, totais, IDs e histórico/paginação, quais métricas e permissões existem; bloquear partes ausentes.
 - [ ] Definir política de rejeição/cancelamento e precisão/arredondamento com backend; definir significado de cada KPI e landing híbrida.
 - [ ] Registrar SHA/base, paths definitivos, matriz de testes, riscos, responsável e aprovação humana.
+
+## Decisão 019A — filtro do histórico local
+
+O histórico permite filtrar as vendas já disponíveis no banco contextual
+por trecho de cliente ou identificador local, sem distinguir maiúsculas.
+A interface renderiza lotes de 20 e reinicia a seleção ao trocar de contexto.
+O lote visual não muda a consulta do banco nem promete paginação SQLite.
+
+No Laravel `dev@d28afb8`, as rotas de intenção autenticadas permitem criar,
+conciliar por ID e confirmar mediante `confirmation_token`. A proposta
+inclui `requested_items`, `proposed_items`, `unavailable_items` e preços
+preliminares. O recorte não trata esses preços como totais confirmados e não
+consome histórico remoto, rejeição ou agregação gerencial sem contrato.

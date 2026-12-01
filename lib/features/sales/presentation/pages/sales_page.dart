@@ -183,6 +183,7 @@ class _SalesPageState extends ConsumerState<SalesPage> {
             if (_showHistory)
               persistedSales.when(
                 data: (sales) => _PersistedSalesSection(
+                  key: ValueKey(ref.watch(activeSyncContextProvider)),
                   sales: sales,
                   canViewFinancial: canViewFinancial,
                   onAccept: controller.acceptProposal,
@@ -633,8 +634,9 @@ class _SummaryCard extends StatelessWidget {
   }
 }
 
-class _PersistedSalesSection extends StatelessWidget {
+class _PersistedSalesSection extends StatefulWidget {
   const _PersistedSalesSection({
+    super.key,
     required this.sales,
     required this.canViewFinancial,
     required this.onAccept,
@@ -645,19 +647,58 @@ class _PersistedSalesSection extends StatelessWidget {
   final Future<void> Function(String, int) onAccept;
 
   @override
+  State<_PersistedSalesSection> createState() => _PersistedSalesSectionState();
+}
+
+class _PersistedSalesSectionState extends State<_PersistedSalesSection> {
+  static const _pageSize = 20;
+  final _searchController = TextEditingController();
+  int _visibleCount = _pageSize;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    if (sales.isEmpty) {
+    if (widget.sales.isEmpty) {
       return const EmptyStateCard(
         title: 'Nenhuma venda registrada ainda',
         message: 'As vendas criadas aparecerão aqui.',
       );
     }
+    final search = _searchController.text.trim().toLowerCase();
+    final matches = widget.sales.where((sale) {
+      return sale.clientName.toLowerCase().contains(search) ||
+          sale.localSaleId.toLowerCase().contains(search);
+    });
+    final visible = matches.take(_visibleCount + 1).toList();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SectionHeader(title: 'Histórico de vendas'),
         const SizedBox(height: AppSpacing.md),
-        for (final sale in sales) ...[
+        TextField(
+          controller: _searchController,
+          decoration: const InputDecoration(
+            labelText: 'Buscar no histórico local',
+            hintText: 'Cliente ou ID da venda',
+            prefixIcon: Icon(AppIcons.search),
+          ),
+          onChanged: (_) => setState(() {
+            _visibleCount = _pageSize;
+          }),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        if (visible.isEmpty)
+          const EmptyStateCard(
+            title: 'Nenhuma venda encontrada',
+            message: 'Tente outro cliente ou ID.',
+          ),
+        for (final sale in visible.take(_visibleCount)) ...[
           DecoratedBox(
             decoration: AppDecorations.card(context),
             child: Padding(
@@ -682,7 +723,7 @@ class _PersistedSalesSection extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   Text('${sale.itemCount} item(ns)'),
-                  if (canViewFinancial && sale.totalAmount != null)
+                  if (widget.canViewFinancial && sale.totalAmount != null)
                     Text(AppCurrencyFormatter.format(sale.totalAmount!)),
                   if (sale.proposalJson != null) ...[
                     const SizedBox(height: AppSpacing.sm),
@@ -693,7 +734,7 @@ class _PersistedSalesSection extends StatelessWidget {
                     FilledButton.tonal(
                       onPressed: () async {
                         try {
-                          await onAccept(
+                          await widget.onAccept(
                             sale.localSaleId,
                             sale.proposalRevision,
                           );
@@ -717,6 +758,11 @@ class _PersistedSalesSection extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
         ],
+        if (visible.length > _visibleCount)
+          OutlinedButton(
+            onPressed: () => setState(() => _visibleCount += _pageSize),
+            child: const Text('Ver mais vendas'),
+          ),
       ],
     );
   }
