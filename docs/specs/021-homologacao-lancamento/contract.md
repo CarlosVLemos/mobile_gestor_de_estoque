@@ -41,3 +41,16 @@ Identidade e versão visíveis em suporte/Conta; estados de ambiente claros; men
 - [ ] Canal de distribuição (APK privado, Play interno/fechado), público do piloto, ambiente de staging e inclusão de Flex no primeiro release.
 - [ ] Escolher identidade de assinatura antes da distribuição; definir estratégia de migração dos APKs debug existentes e suporte.
 - [ ] Registrar SHA/base, paths definitivos, matriz de testes, riscos, responsável e aprovação humana.
+
+## Decisão 021A — configuração de APK de release
+
+O build Android de release exige `APP_MODE` explícito. Normal exige URL
+HTTPS com host e sem credenciais, query ou fragmento, além de configuração
+de fuso presente. A existência do identificador IANA é verificada pelo
+recorte 016B no runtime. Demo explícito continua isolado. O APK de debug do
+CI continua usando o fluxo existente. Erros de configuração não exibem os
+valores definidos.
+
+Seguem pendentes as URLs reais de homologação/produção, a identidade de
+assinatura, a política de promoção e as contas sintéticas. Este recorte
+não produz artefato de distribuição nem altera o applicationId.
