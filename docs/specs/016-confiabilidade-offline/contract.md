@@ -42,3 +42,11 @@ Banner offline com última atualização; CTA processando; estados aguardando en
 - [ ] TTL offline, escopo de ações, política de dispositivo compartilhado/relógio e recuperação por revogação (proposta: janela limitada configurável; não congelar número sem negócio/segurança).
 - [ ] Definir se comprovante offline existe e como rotulá-lo; sem comprovação definitiva até confirmação.
 - [ ] Registrar SHA/base, paths definitivos, matriz de testes, riscos, responsável e aprovação humana.
+
+## Decisão 016B — existência do fuso
+
+O valor configurado em `APP_TIMEZONE` precisa existir no catálogo IANA que a
+aplicação distribui. Espaços externos são removidos e valores ausentes ou
+desconhecidos resultam em `null`, preservando o comportamento fail-closed do
+registro. Nenhum fuso padrão é deduzido para contas reais. O recorte preserva
+datas históricas, schema, payload e formato do identificador enviado.
