@@ -44,3 +44,30 @@ Carrinho editável com crédito disponível/a receber, preço negociado, descont
 - [ ] Confirmar ciclo de compromisso/consumo/liberação, pagamento parcial, conclusão manual, estorno, saldo devedor, vencimento e ajustes gerenciais.
 - [ ] Confirmar negociação offline sujeita a revisão, inclusão no primeiro release e política de divulgação de preço/saldo. Verificar documentação e implementação Laravel dev: referências de mercado não são contrato do Arara.
 - [ ] Registrar SHA/base, paths definitivos, matriz de testes, riscos, responsável e aprovação humana.
+
+## Auditoria 023A — Laravel em d28afb8
+
+Fonte canônica: `CarlosVLemos/gestor_de_estoque`, branch `dev`,
+`d28afb85e89a5f540e4753d7fb40d2ec340c979c`. Inspecionados
+`routes/api.php`, `StoreSaleIntentRequest`, `ConfirmSaleIntentRequest`
+e `ProcessSaleIntent`.
+
+| Fronteira | Contrato encontrado | Implicação Flex |
+| --- | --- | --- |
+| Identidade e escopo | Sanctum, conta válida, tenant ativo e autorizado, troca de senha e feature sales. | Falta autorização específica para negociar, consultar saldo e ajustar conta. |
+| Criação e replay | POST de intenção com UUID em `client_request_id`, cliente/produto inteiros filtrados por tenant, quantidade inteira e timezone IANA. | A forma atual não contrata preço negociado, política, saldo nem a vinculação desses dados à identidade do replay. |
+| Revisão | Confirmação usa `confirmation_token`. Proposta atual tem itens pedidos, propostos, indisponíveis e preços preliminares. | Falta revisão versionada que inclua base autorizada, impacto financeiro e diferença de saldo. |
+| Conciliação | GET de intenção por ID. Estados e venda resultante são decididos pelo servidor. | Falta projeção de saldo/ledger e vínculo atômico entre venda e lançamento financeiro. |
+
+### Resolução de escopo
+
+A versão atual continua usando o payload de intenção vigente. Não ativar
+negociação, exposição de saldo ou promessa de reserva offline até existir
+contrato versionado e prova transacional do backend. A estimativa cliente
+não é autoridade financeira e o saldo local não concede desconto.
+
+O próximo contrato do backend deve resolver, com payloads e casos de
+replay reproduzíveis: base elegível por item, centavos e arredondamento,
+ciclo financeiro de provisão e reserva, autorização, versão de política,
+isolamento e concorrência. O mobile só consome campos efetivamente
+suportados. O comportamento legado deve continuar disponível sem Flex.
