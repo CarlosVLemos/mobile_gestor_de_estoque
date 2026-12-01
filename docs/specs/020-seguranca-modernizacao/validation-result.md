@@ -18,3 +18,10 @@ Nenhuma execução Flutter/Dart, CI, build, deploy ou escrita remota neste pacot
 - Decisão sobre proteção em repouso depende de requisitos e compatibilidade; não afirmar criptografia atual.
 
 Allowed result: PASS | FAIL | BLOCKED | NOT_RUN.
+
+## 020B — remoção do pacote EOL
+
+REQ-020-05: `flutter pub get --offline` resolveu o lockfile sem manter o pacote
+EOL. Testes e builds: `NOT_RUN`. Conferir `flutter test test/core/database`,
+APK Android e atualização sobre uma instalação de teste com outbox. A
+revisão de backup, TLS, revogação, logs e retenção permanece em outros recortes.
