@@ -199,6 +199,15 @@ void main() {
     expect(find.text('Aceitar proposta'), findsOneWidget);
     expect(find.textContaining('raw'), findsNothing);
     expect(find.textContaining('internal failure'), findsNothing);
+
+    await tester.enterText(find.byType(TextField), '  SALE-CONFIRMED ');
+    await tester.pump();
+    expect(find.text('Cliente Confirmado'), findsOneWidget);
+    expect(find.text('Cliente Pendente'), findsNothing);
+
+    await tester.enterText(find.byType(TextField), 'sem correspondência');
+    await tester.pump();
+    expect(find.text('Nenhuma venda encontrada'), findsOneWidget);
   });
 
   testWidgets('falha no aceite orienta sem expor a exceção', (tester) async {
