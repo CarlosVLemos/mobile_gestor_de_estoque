@@ -40,3 +40,17 @@ Gerência vê indicadores comerciais autorizados; equipe técnica acessa saúde 
 - [ ] Escolher transporte e destino de telemetria de acordo com infraestrutura/custo/privacidade; MVP pode usar evidência local e backend existente se adequado.
 - [ ] Definir retenção, consentimento/base legal aplicável, acesso e limiares após baseline; nenhuma coleta remota antes da aprovação.
 - [ ] Registrar SHA/base, paths definitivos, matriz de testes, riscos, responsável e aprovação humana.
+
+## Decisão 022A — diagnóstico de sync para homologação
+
+A opção de build `ARARA_PROFILE_SYNC=true` habilita um evento assíncrono na
+timeline local do Dart por tentativa que entra na execução, incluindo a
+aquisição e liberação do lease. O padrão é desativado. Campos fixos:
+gatilho, desfecho, categoria tipada de falha e páginas concluídas.
+Sem IDs, mensagens brutas, conteúdo comercial, gravação em banco ou envio.
+
+A medição de duração usa o intervalo da timeline. Calcular p50/p95
+somente sobre rodadas com desfecho `succeeded` e informar quantidade,
+aparelho, versão e janela. Taxas de erro usam as rodadas concluídas do
+trace, reportando `busy` e `cancelled` separadamente. Chamadas recusadas
+antes da execução e traces ausentes ficam fora do denominador.

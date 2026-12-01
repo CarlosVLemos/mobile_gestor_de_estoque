@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer' as developer;
 
 import '../database/local_context.dart';
 import 'sync_collection.dart';
@@ -80,7 +81,7 @@ class SyncEngine implements SyncLifecycle {
       return Future.value(SyncOutcome.throttled);
     }
     late final Future<SyncOutcome> run;
-    run = _run().whenComplete(() {
+    run = _run(trigger).whenComplete(() {
       if (identical(_activeRun, run)) _activeRun = null;
       lock.release();
     });
@@ -88,7 +89,14 @@ class SyncEngine implements SyncLifecycle {
     return run;
   }
 
-  Future<SyncOutcome> _run() async {
+  Future<SyncOutcome> _run(SyncTrigger trigger) async {
+    const profilingEnabled = bool.fromEnvironment('ARARA_PROFILE_SYNC');
+    final timeline = profilingEnabled
+        ? (developer.TimelineTask()..start(
+            'arara.sync.round',
+            arguments: {'trigger': trigger.name},
+          ))
+        : null;
     _cancelled = false;
     _ownershipLost = false;
     SyncLease? lease;
@@ -149,6 +157,13 @@ class SyncEngine implements SyncLifecycle {
         outcome = _cancelled ? SyncOutcome.cancelled : SyncOutcome.failed;
         failure ??= SyncFailureKind.local;
       }
+      timeline?.finish(
+        arguments: {
+          'outcome': outcome.name,
+          if (failure != null) 'failure_kind': failure.name,
+          'completed_pages': pages,
+        },
+      );
       if (outcome != SyncOutcome.busy) {
         _lastFinishedAt = _now();
         _emit(SyncState(
